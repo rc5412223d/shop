@@ -15,6 +15,14 @@
 
 後續階段會加入會員驗證、商品上架、訂單、聊天、評價、管理後台與正式金流。
 
+## 網站預覽
+
+正式預覽網址：https://shop.bols.dpdns.org/
+
+## GitHub Pages 部署
+
+推送至 `main` 後，`.github/workflows/pages.yml` 會自動安裝依賴、建置 Vite `dist`，並發布至 GitHub Pages。此站使用自訂網域根目錄，因此 Vite `base` 設為 `/`。
+
 ## 本機開發
 
 需要 Node.js 20 或更新版本。
