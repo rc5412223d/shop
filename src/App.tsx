@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, ShoppingBag, Heart, UserRound, Menu, X, Plus, Minus, ArrowRight, SlidersHorizontal, Sparkles, ShieldCheck, Truck, Headphones, Star, Trash2 } from "lucide-react";
 
 type Product = { id:number; name:string; category:string; price:number; oldPrice?:number; rating:number; reviews:number; image:string; badge?:string; description:string };
@@ -17,10 +17,14 @@ const money=(n:number)=>new Intl.NumberFormat("zh-TW",{style:"currency",currency
 
 export default function App(){
   const [query,setQuery]=useState(""); const [category,setCategory]=useState("全部商品");
-  const [sort,setSort]=useState("featured"); const [cart,setCart]=useState<Record<number,number>>({});
-  const [favorites,setFavorites]=useState<number[]>([]); const [selected,setSelected]=useState<Product|null>(null);
-  const [cartOpen,setCartOpen]=useState(false); const [mobileMenu,setMobileMenu]=useState(false);
+  const [sort,setSort]=useState("featured");
+  const [cart,setCart]=useState<Record<number,number>>(()=>{try{return JSON.parse(localStorage.getItem("shop.cart")||"{}") as Record<number,number>}catch{return {};}});
+  const [favorites,setFavorites]=useState<number[]>(()=>{try{return JSON.parse(localStorage.getItem("shop.favorites")||"[]") as number[]}catch{return [];}});
+  const [selected,setSelected]=useState<Product|null>(null);
+  const [cartOpen,setCartOpen]=useState(false); const [mobileMenu,setMobileMenu]=useState(false); const [mobileSearchOpen,setMobileSearchOpen]=useState(false);
   const [notice,setNotice]=useState("");
+  useEffect(()=>{localStorage.setItem("shop.cart",JSON.stringify(cart));},[cart]);
+  useEffect(()=>{localStorage.setItem("shop.favorites",JSON.stringify(favorites));},[favorites]);
   const filtered=useMemo(()=>products.filter(p=>(category==="全部商品"||p.category===category)&&p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==="price-low"?a.price-b.price:sort==="price-high"?b.price-a.price:sort==="rating"?b.rating-a.rating:a.id-b.id),[category,query,sort]);
   const count=Object.values(cart).reduce((a,b)=>a+b,0);
   const total=products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0);
@@ -33,7 +37,8 @@ export default function App(){
       <button className="icon-btn mobile-only" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="開啟選單"><Menu/></button>
       <a className="logo" href="#"><span className="logo-mark">s.</span><span>shop<span className="logo-dot">.</span></span></a>
       <nav className={mobileMenu?"nav-links open":"nav-links"}>{["首頁","探索商品","本週精選","關於 Shop"].map((x,i)=><a key={x} href={i===1?"#products":"#"} onClick={()=>setMobileMenu(false)} className={i===0?"active":""}>{x}</a>)}</nav>
-      <div className="nav-actions"><label className="nav-search"><Search size={17}/><input value={query} onChange={e=>{setQuery(e.target.value);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}} placeholder="搜尋你想找的商品..." /></label><button className="icon-btn" aria-label="收藏" onClick={()=>toast("已收藏的商品會顯示在個人中心（會員功能開發中）")}><Heart/></button><button className="icon-btn" aria-label="會員" onClick={()=>toast("會員中心即將推出")}><UserRound/></button><button className="cart-btn" onClick={()=>setCartOpen(true)}><ShoppingBag size={18}/><span>購物車</span>{count>0&&<b>{count}</b>}</button></div>
+      <div className="nav-actions"><label className="nav-search"><Search size={17}/><input value={query} onChange={e=>{setQuery(e.target.value);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}} placeholder="搜尋你想找的商品..." /></label><button className="icon-btn mobile-search-toggle" aria-label="搜尋商品" onClick={()=>setMobileSearchOpen(v=>!v)}><Search/></button><button className="icon-btn" aria-label="收藏" onClick={()=>toast("已收藏的商品會顯示在個人中心（會員功能開發中）")}><Heart/></button><button className="icon-btn" aria-label="會員" onClick={()=>toast("會員中心即將推出")}><UserRound/></button><button className="cart-btn" onClick={()=>setCartOpen(true)}><ShoppingBag size={18}/><span>購物車</span>{count>0&&<b>{count}</b>}</button></div>
+      <label className={mobileSearchOpen?"mobile-search open":"mobile-search"}><Search size={17}/><input autoFocus={mobileSearchOpen} value={query} onChange={e=>{setQuery(e.target.value);document.getElementById("products")?.scrollIntoView({behavior:"smooth"});}} placeholder="搜尋你想找的商品..." /><button type="button" className="icon-btn" aria-label="關閉搜尋" onClick={()=>setMobileSearchOpen(false)}><X size={16}/></button></label>
     </div></header>
     <main>
       <section className="hero"><div className="hero-copy"><div className="eyebrow"><Sparkles size={15}/> CURATED FOR YOUR EVERYDAY</div><h1>發現你的<br/><em>下一件好物。</em></h1><p>精選生活好物，讓每一次挑選都剛剛好。<br/>從日常所需，到值得收藏的小驚喜。</p><a href="#products" className="primary-btn">開始探索 <ArrowRight size={17}/></a><div className="hero-meta"><div><strong>精選好物</strong><span>用心挑選每件商品</span></div><div><strong>安心購物</strong><span>重視每一次消費體驗</span></div></div></div><div className="hero-visual"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1400&auto=format&fit=crop&q=90" alt="質感生活選物空間"/><div className="hero-sticker"><span>THE NEW</span><strong>GOOD<br/>FINDS.</strong><small>讓日常更美好</small></div></div></section>
