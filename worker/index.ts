@@ -1,6 +1,15 @@
 interface Env { DB: D1Database }
-const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" } });
-const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,OPTIONS", "access-control-allow-headers": "Content-Type" };
+const cors = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, OPTIONS",
+  "access-control-allow-headers": "Content-Type",
+  "cache-control": "no-store",
+};
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, "content-type": "application/json; charset=utf-8" },
+  });
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -8,9 +17,12 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     if (url.pathname === "/api/health") return json({ ok: true, service: "shop-api", version: "0.1.0" });
     if (url.pathname === "/api/products" && request.method === "GET") {
-      const category = url.searchParams.get("category");
-      const q = url.searchParams.get("q");
-      const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 24), 1), 60);
+      const category = url.searchParams.get("category")?.trim() || null;
+      const q = url.searchParams.get("q")?.trim() || null;
+      const requestedLimit = Number(url.searchParams.get("limit") ?? 24);
+      const limit = Number.isFinite(requestedLimit)
+        ? Math.min(Math.max(Math.floor(requestedLimit), 1), 60)
+        : 24;
       try {
         let sql = "SELECT id, title, description, category, price, stock, image_key, created_at FROM products WHERE status = 'active'";
         const binds: (string | number)[] = [];
