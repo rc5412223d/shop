@@ -1,0 +1,15 @@
+name = "shop-api"
+main = "worker/index.ts"
+compatibility_date = "2026-12-24"
+
+# 建立 D1 後，將 database_id 填入下方。
+[[d1_databases]]
+binding = "DB"
+database_name = "shop-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# 建立 R2 bucket 後再取消註解並填入實際 bucket 名稱。
+# [[r2_buckets]]
+# binding = "IMAGES"
+# bucket_name = "shop-product-images"
