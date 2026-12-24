@@ -1,12 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// GitHub Pages serves this repository under /shop/.
-// Local development and other hosts use the domain root.
-const base = process.env.GITHUB_ACTIONS === "true" ? "/shop/" : "/";
-
+// The Shop project is published at the root of its custom domain.
 export default defineConfig({
-  base,
+  base: "/",
   plugins: [react()],
   server: { port: 5173, host: "0.0.0.0" },
 });
